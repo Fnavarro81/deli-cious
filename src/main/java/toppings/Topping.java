@@ -1,5 +1,7 @@
 package toppings;
 
+import java.math.BigDecimal;
+
 public abstract class Topping {
     private final String name;
     private final boolean extra;
@@ -17,12 +19,12 @@ public abstract class Topping {
         return extra;
     }
 
-    public abstract double getPrice(String size);
+    public abstract BigDecimal getPrice(String size);
 
     public String formatDetails(String size) {
-        double price = getPrice(size);
+        BigDecimal price = getPrice(size);
         String extraTag = extra ? " [Extra]" : "";
-        String priceTag = price > 0 ? String.format(" (+$%.2f)", price) : " (Included)";
+        String priceTag = price.compareTo(BigDecimal.ZERO) > 0 ? String.format(" (+$%.2f)", price) : " (Included)";
         return name + extraTag + priceTag;
     }
 }

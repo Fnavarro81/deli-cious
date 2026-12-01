@@ -1,7 +1,9 @@
 package model;
 
+import java.math.BigDecimal;
+
 public interface OrderItem {
     String getName();
-    double getPrice();
+    BigDecimal getPrice();
     String formatReceiptLine();
 }
