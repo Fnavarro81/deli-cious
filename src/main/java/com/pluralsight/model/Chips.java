@@ -1,4 +1,4 @@
-package model;
+package com.pluralsight.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

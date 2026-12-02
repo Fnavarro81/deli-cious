@@ -1,8 +1,10 @@
-package ui;
+package com.pluralsight.ui;
+
+import com.pluralsight.model.Order;
 
 import java.util.Scanner;
 
-public class PosApplication {
+public class UserInterface {
     Scanner inputScanner = new Scanner(System.in);
 
     public void runHomeScreen() {
@@ -36,16 +38,16 @@ public class PosApplication {
         String choice = inputScanner.nextLine().trim();
 
         if (choice.equals("1")) {
-            runAddSandwichScreen(order);
+            addSandwich(order);
         } else if (choice.equals("2")) {
-            runAddDrinkScreen(order);
+            addDrink(order);
         } else if (choice.equals("3")) {
-            runAddChipsScreen(order);
+            addChips(order);
         } else if (choice.equals("4")) {
             if (!order.isValidForCheckout()) {
                 System.out.println("Order must have at least 1 sandwich, drink, or chips to checkout");
-            } else if (runCheckoutScreen(order)) {
-                return;
+            } else {
+                checkout(order);
             }
         } else if (choice.equals("0")) {
             System.out.println("Order cancelled");
@@ -55,19 +57,19 @@ public class PosApplication {
         }
     }
 
-    private void runAddSandwichScreen(Order order) {
+    private void addSandwich(Order order) {
         return;
     }
 
-    private void runAddDrinkScreen(Order order) {
+    private void addDrink(Order order) {
         return;
     }
 
-    private void runAddChipsScreen(Order order) {
+    private void addChips(Order order) {
         return;
     }
 
-    private void runCheckoutScreen(Order order) {
+    private void checkout(Order order) {
         return;
     }
 }

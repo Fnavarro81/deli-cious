@@ -1,8 +1,8 @@
-package model;
+package com.pluralsight.model;
 
-import toppings.Sauce;
-import toppings.Side;
-import toppings.Topping;
+import com.pluralsight.model.toppings.Sauce;
+import com.pluralsight.model.toppings.Side;
+import com.pluralsight.model.toppings.Topping;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
