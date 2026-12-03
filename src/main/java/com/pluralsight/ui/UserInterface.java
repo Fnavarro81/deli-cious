@@ -1,5 +1,6 @@
 package com.pluralsight.ui;
 
+import com.pluralsight.model.Drink;
 import com.pluralsight.model.Order;
 import com.pluralsight.model.Sandwich;
 import com.pluralsight.model.toppings.*;
@@ -163,7 +164,16 @@ public class UserInterface {
     }
 
     private void addDrink(Order order) {
-        return;
+        System.out.println("\n===== Add Drink =====");
+        System.out.println("Select size (Small, Medium, Large): ");
+        String size = inputScanner.nextLine().trim();
+
+        System.out.println("Enter drinl flavor: ");
+        String flavor = inputScanner.nextLine().trim();
+
+        Drink drink = new Drink(size, flavor);
+        order.addItem(drink);
+        System.out.println("Added: " + drink.getName());
     }
 
     private void addChips(Order order) {
