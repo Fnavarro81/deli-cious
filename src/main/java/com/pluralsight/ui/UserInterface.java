@@ -1,10 +1,12 @@
 package com.pluralsight.ui;
 
-import com.pluralsight.model.Drink;
-import com.pluralsight.model.Order;
-import com.pluralsight.model.Sandwich;
+import com.pluralsight.data.ReceiptWriter;
+import com.pluralsight.model.*;
 import com.pluralsight.model.toppings.*;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Scanner;
 
 public class UserInterface {
@@ -177,11 +179,46 @@ public class UserInterface {
     }
 
     private void addChips(Order order) {
-        return;
+        System.out.println("\n===== Add Chips =====");
+        System.out.println("Enter chips flavor: ");
+        String flavor = inputScanner.nextLine().trim();
+
+        Chips chips = new Chips(flavor);
+        order.addItem(chips);
+        System.out.println("Added: " + chips.getName());
     }
 
     private void checkout(Order order) {
-        return;
+        System.out.println("\n===== Checkout =====");
+        for (OrderItem item : order.getItems()) {
+            System.out.println(item.formatReceiptLine());
+        }
+        BigDecimal total = order.getTotal().setScale(2, RoundingMode.HALF_UP);
+        System.out.println("------------------------------------------");
+        System.out.println(String.format("%-32s $%6s", "TOTAL", total.toPlainString()));
+
+        while (true) {
+            System.out.println("\nC) Confirm Order");
+            System.out.println("X) Cancel Order");
+            System.out.println("Choose an option: ");
+            String choice = inputScanner.nextLine().trim();
+
+            if (choice.equalsIgnoreCase("C")) {
+                try {
+                    ReceiptWriter receiptWriter = new ReceiptWriter();
+                    String savedPath = receiptWriter.saveReceipt(order);
+                    System.out.println("Order confirmed! Receipt saved to: " + savedPath);
+                } catch (IOException e) {
+                    System.out.println("Failed to save receipt: " + e.getMessage());
+                }
+                return;
+            } else if (choice.equalsIgnoreCase("X")) {
+                System.out.println("Order cancelled. Returning to Home Screen.");
+                return;
+            } else {
+                System.out.println("Invalid option. Enter C to confirm or X to cancel.");
+            }
+        }
     }
 
     private void printOptions(String title, String[] options) {
