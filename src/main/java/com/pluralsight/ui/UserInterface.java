@@ -2,6 +2,7 @@ package com.pluralsight.ui;
 
 import com.pluralsight.model.Order;
 import com.pluralsight.model.Sandwich;
+import com.pluralsight.model.toppings.MeatTopping;
 
 import java.util.Scanner;
 
@@ -94,6 +95,12 @@ public class UserInterface {
             if (input.isEmpty()) {
                 break;
             }
+            String meatName = resolveOption(input, MEAT_OPTIONS);
+            System.out.println("Extra meat? (y/n): " );
+            boolean extra = inputScanner.nextLine().trim().equalsIgnoreCase("y");
+            MeatTopping meat = new MeatTopping(meatName, extra);
+            sandwich.addTopping(meat);
+            System.out.println("Added: " + meat.formatDetails(size));
         }
     }
 
@@ -112,7 +119,18 @@ public class UserInterface {
     private void printOption(String title, String[] options) {
         System.out.println("\n" + title + ":");
         for (int index = 0; index < options.length; index++) {
-            System.out.println(" " + (index + 1) + ") " + options[1]);
+            System.out.println(" " + (index + 1) + ") " + options[index]);
         }
+    }
+
+    private String resolveOption(String input, String[] options) {
+        try {
+            int index = Integer.parseInt(input) - 1;
+            if (index >= 0 && index < options.length) {
+                return options[index];
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return input;
     }
 }
