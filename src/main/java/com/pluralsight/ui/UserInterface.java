@@ -2,8 +2,7 @@ package com.pluralsight.ui;
 
 import com.pluralsight.model.Order;
 import com.pluralsight.model.Sandwich;
-import com.pluralsight.model.toppings.CheeseTopping;
-import com.pluralsight.model.toppings.MeatTopping;
+import com.pluralsight.model.toppings.*;
 
 import java.util.Scanner;
 
@@ -118,6 +117,49 @@ public class UserInterface {
             sandwich.addTopping(cheese);
             System.out.println("Added: " + cheese.formatDetails(size));
         }
+
+        while (true) {
+            printOptions("Available Regular Toppings", REGULAR_TOPPING_OPTIONS);
+            System.out.println("Enter a regular topping name or number (or press Enter when done): ");
+            String input = inputScanner.nextLine().trim();
+            if (input.isEmpty()) {
+                break;
+            }
+            String regName = resolveOptions(input, REGULAR_TOPPING_OPTIONS);
+            RegularTopping regTopping = new RegularTopping(regName, false);
+            sandwich.addTopping(regTopping);
+            System.out.println("Added: " + regTopping.formatDetails(size));
+        }
+
+        while (true) {
+            printOptions("Available Sauces", SAUCE_OPTIONS);
+            System.out.println("Enter a sauce name or number (or press Enter when done): ");
+            String input = inputScanner.nextLine().trim();
+            if (input.isEmpty()) {
+                break;
+            }
+            String sauceName = resolveOptions(input, SAUCE_OPTIONS);
+            Sauce sauce = new Sauce(sauceName);
+            sandwich.addSauce(sauce);
+            System.out.println("Added Sauce: " + sauce.getName() + " (Included)");
+        }
+
+        while (true) {
+            printOptions("Available Sides", SIDE_OPTIONS);
+            System.out.println("Enter a side name or number (or press Enter when done): ");
+            String input = inputScanner.nextLine().trim();
+            if (input.isEmpty()) {
+                break;
+            }
+            String sideName = resolveOptions(input, SIDE_OPTIONS);
+            Side side = new Side(sideName);
+            sandwich.addSide(side);
+            System.out.println("Added Side: " + side.getName() + " (Included)");
+        }
+
+        order.addItem(sandwich);
+        System.out.println("Thank you! Your sandwich is complete");
+        System.out.println(sandwich.formatReceiptLine());
     }
 
     private void addDrink(Order order) {
