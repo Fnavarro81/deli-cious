@@ -2,6 +2,7 @@ package com.pluralsight.ui;
 
 import com.pluralsight.model.Order;
 import com.pluralsight.model.Sandwich;
+import com.pluralsight.model.toppings.CheeseTopping;
 import com.pluralsight.model.toppings.MeatTopping;
 
 import java.util.Scanner;
@@ -89,18 +90,33 @@ public class UserInterface {
         Sandwich sandwich = new Sandwich(size, bread, toasted);
 
         while (true) {
-            printOption("Available Meats", MEAT_OPTIONS);
+            printOptions("Available Meats", MEAT_OPTIONS);
             System.out.println("Enter a meat name or number (or press Enter when done: ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String meatName = resolveOption(input, MEAT_OPTIONS);
+            String meatName = resolveOptions(input, MEAT_OPTIONS);
             System.out.println("Extra meat? (y/n): " );
             boolean extra = inputScanner.nextLine().trim().equalsIgnoreCase("y");
             MeatTopping meat = new MeatTopping(meatName, extra);
             sandwich.addTopping(meat);
             System.out.println("Added: " + meat.formatDetails(size));
+        }
+
+        while (true) {
+            printOptions("Available Cheeses", CHEESE_OPTIONS);
+            System.out.println("Enter a cheese name or number (or press Enter when done): ");
+            String input = inputScanner.nextLine().trim();
+            if (input.isEmpty()) {
+                break;
+            }
+            String cheeseName = resolveOptions(input, CHEESE_OPTIONS);
+            System.out.println("Extra cheese? (y/n): ");
+            boolean extra = inputScanner.nextLine().trim().equalsIgnoreCase("y");
+            CheeseTopping cheese = new CheeseTopping(cheeseName, extra);
+            sandwich.addTopping(cheese);
+            System.out.println("Added: " + cheese.formatDetails(size));
         }
     }
 
@@ -116,14 +132,14 @@ public class UserInterface {
         return;
     }
 
-    private void printOption(String title, String[] options) {
+    private void printOptions(String title, String[] options) {
         System.out.println("\n" + title + ":");
         for (int index = 0; index < options.length; index++) {
             System.out.println(" " + (index + 1) + ") " + options[index]);
         }
     }
 
-    private String resolveOption(String input, String[] options) {
+    private String resolveOptions(String input, String[] options) {
         try {
             int index = Integer.parseInt(input) - 1;
             if (index >= 0 && index < options.length) {
