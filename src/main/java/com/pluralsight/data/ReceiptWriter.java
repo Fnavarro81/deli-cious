@@ -19,7 +19,7 @@ public class ReceiptWriter {
 
     public String saveReceipt(Order order) throws IOException {
         LocalDateTime now = LocalDateTime.now();
-        String fileName = now.format(FILE_NAME_FORMAT) + ".tst";
+        String fileName = now.format(FILE_NAME_FORMAT) + ".txt";
         File receiptFile = new File(RECEIPTS_DIRECTORY, fileName);
 
         BigDecimal total = order.getTotal().setScale(2, RoundingMode.HALF_UP);
