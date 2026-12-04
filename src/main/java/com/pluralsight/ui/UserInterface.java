@@ -10,7 +10,11 @@ import java.math.RoundingMode;
 import java.util.Scanner;
 
 public class UserInterface {
-    Scanner inputScanner = new Scanner(System.in);
+    private final Scanner inputScanner = new Scanner(System.in);
+
+    private static final String[] SANDWICH_SIZES = {"4", "8", "12"};
+    private static final String[] BREAD_OPTIONS = {"white", "wheat", "rye", "wrap"};
+    private static final String[] DRINK_SIZES = {"Small", "Medium", "Large"};
     private static final String[] MEAT_OPTIONS = {
             "Steak", "Ham", "Salami", "Roast Beef", "Chicken", "Bacon"
     };
@@ -32,8 +36,8 @@ public class UserInterface {
         while (true) {
             System.out.println("\n===== HomeScreen =====");
             System.out.println("1) New Order");
-            System.out.println("0) #Exit");
-            System.out.println("Select an option: ");
+            System.out.println("0) Exit");
+            System.out.print("Select an option: ");
             String choice = inputScanner.nextLine().trim();
 
             if (choice.equals("1")) {
@@ -42,65 +46,65 @@ public class UserInterface {
                 System.out.println("Goodbye!");
                 return;
             } else {
-                System.out.println("Invalid option.");
+                System.out.println("Invalid option. Please try again.");
             }
         }
     }
 
     private void runOrderScreen(Order order) {
-        System.out.println("\n===== Order Screen =====");
+        while (true) {
+            System.out.println("\n===== Order Screen =====");
+            System.out.println("1) Add Sandwich");
+            System.out.println("2) Add Drink");
+            System.out.println("3) Add Chips");
+            System.out.println("4) Checkout");
+            System.out.println("0) Cancel Order");
+            System.out.print("Please select an option: ");
+            String choice = inputScanner.nextLine().trim();
 
-        System.out.println("1) Add Sandwich");
-        System.out.println("2) Add Drink");
-        System.out.println("3) Add Chips");
-        System.out.println("4) Checkout");
-        System.out.println("0) Cancel Order");
-        System.out.println("Please select an option: ");
-        String choice = inputScanner.nextLine().trim();
-
-        if (choice.equals("1")) {
-            addSandwich(order);
-        } else if (choice.equals("2")) {
-            addDrink(order);
-        } else if (choice.equals("3")) {
-            addChips(order);
-        } else if (choice.equals("4")) {
-            if (!order.isValidForCheckout()) {
-                System.out.println("Order must have at least 1 sandwich, drink, or chips to checkout");
+            if (choice.equals("1")) {
+                addSandwich(order);
+            } else if (choice.equals("2")) {
+                addDrink(order);
+            } else if (choice.equals("3")) {
+                addChips(order);
+            } else if (choice.equals("4")) {
+                if (!order.isValidForCheckout()) {
+                    System.out.println("Order must have at least 1 sandwich, drink, or chips to checkout.");
+                } else {
+                    checkout(order);
+                    return;
+                }
+            } else if (choice.equals("0")) {
+                System.out.println("Order cancelled.");
+                return;
             } else {
-                checkout(order);
+                System.out.println("Invalid option. Please try again.");
             }
-        } else if (choice.equals("0")) {
-            System.out.println("Order cancelled");
-            return;
-        } else {
-            System.out.println("Invalid option");
         }
     }
 
     private void addSandwich(Order order) {
         System.out.println("\n===== Add Sandwich =====");
-        System.out.println("Select Size (4, 8, or 12): ");
-        String size = inputScanner.nextLine().trim();
-
-        System.out.println("Select bread (white, wheat, rye, wrap): ");
-        String bread = inputScanner.nextLine().trim();
-
-        System.out.println("Would you like the sandwich toasted? (y/n): ");
-        boolean toasted = inputScanner.nextLine().trim().equalsIgnoreCase("y");
+        String size = promptOption("Select size (4, 8, or 12): ", SANDWICH_SIZES);
+        String bread = promptOption("Select bread (white, wheat, rye, wrap): ", BREAD_OPTIONS);
+        boolean toasted = promptYesNo("Would you like the sandwich toasted? (y/n): ");
 
         Sandwich sandwich = new Sandwich(size, bread, toasted);
 
         while (true) {
             printOptions("Available Meats", MEAT_OPTIONS);
-            System.out.println("Enter a meat name or number (or press Enter when done: ");
+            System.out.print("Enter a meat name or number (or press Enter when done): ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String meatName = resolveOptions(input, MEAT_OPTIONS);
-            System.out.println("Extra meat? (y/n): " );
-            boolean extra = inputScanner.nextLine().trim().equalsIgnoreCase("y");
+            String meatName = resolveOption(input, MEAT_OPTIONS);
+            if (meatName == null) {
+                System.out.println("Invalid meat option. Please try again.");
+                continue;
+            }
+            boolean extra = promptYesNo("Extra meat? (y/n): ");
             MeatTopping meat = new MeatTopping(meatName, extra);
             sandwich.addTopping(meat);
             System.out.println("Added: " + meat.formatDetails(size));
@@ -108,14 +112,17 @@ public class UserInterface {
 
         while (true) {
             printOptions("Available Cheeses", CHEESE_OPTIONS);
-            System.out.println("Enter a cheese name or number (or press Enter when done): ");
+            System.out.print("Enter a cheese name or number (or press Enter when done): ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String cheeseName = resolveOptions(input, CHEESE_OPTIONS);
-            System.out.println("Extra cheese? (y/n): ");
-            boolean extra = inputScanner.nextLine().trim().equalsIgnoreCase("y");
+            String cheeseName = resolveOption(input, CHEESE_OPTIONS);
+            if (cheeseName == null) {
+                System.out.println("Invalid cheese option. Please try again.");
+                continue;
+            }
+            boolean extra = promptYesNo("Extra cheese? (y/n): ");
             CheeseTopping cheese = new CheeseTopping(cheeseName, extra);
             sandwich.addTopping(cheese);
             System.out.println("Added: " + cheese.formatDetails(size));
@@ -123,12 +130,16 @@ public class UserInterface {
 
         while (true) {
             printOptions("Available Regular Toppings", REGULAR_TOPPING_OPTIONS);
-            System.out.println("Enter a regular topping name or number (or press Enter when done): ");
+            System.out.print("Enter a regular topping name or number (or press Enter when done): ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String regName = resolveOptions(input, REGULAR_TOPPING_OPTIONS);
+            String regName = resolveOption(input, REGULAR_TOPPING_OPTIONS);
+            if (regName == null) {
+                System.out.println("Invalid regular topping option. Please try again.");
+                continue;
+            }
             RegularTopping regTopping = new RegularTopping(regName, false);
             sandwich.addTopping(regTopping);
             System.out.println("Added: " + regTopping.formatDetails(size));
@@ -136,12 +147,16 @@ public class UserInterface {
 
         while (true) {
             printOptions("Available Sauces", SAUCE_OPTIONS);
-            System.out.println("Enter a sauce name or number (or press Enter when done): ");
+            System.out.print("Enter a sauce name or number (or press Enter when done): ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String sauceName = resolveOptions(input, SAUCE_OPTIONS);
+            String sauceName = resolveOption(input, SAUCE_OPTIONS);
+            if (sauceName == null) {
+                System.out.println("Invalid sauce option. Please try again.");
+                continue;
+            }
             Sauce sauce = new Sauce(sauceName);
             sandwich.addSauce(sauce);
             System.out.println("Added Sauce: " + sauce.getName() + " (Included)");
@@ -149,29 +164,39 @@ public class UserInterface {
 
         while (true) {
             printOptions("Available Sides", SIDE_OPTIONS);
-            System.out.println("Enter a side name or number (or press Enter when done): ");
+            System.out.print("Enter a side name or number (or press Enter when done): ");
             String input = inputScanner.nextLine().trim();
             if (input.isEmpty()) {
                 break;
             }
-            String sideName = resolveOptions(input, SIDE_OPTIONS);
+            String sideName = resolveOption(input, SIDE_OPTIONS);
+            if (sideName == null) {
+                System.out.println("Invalid side option. Please try again.");
+                continue;
+            }
             Side side = new Side(sideName);
             sandwich.addSide(side);
             System.out.println("Added Side: " + side.getName() + " (Included)");
         }
 
         order.addItem(sandwich);
-        System.out.println("Thank you! Your sandwich is complete");
+        System.out.println("\nThank you! Your sandwich is complete:");
         System.out.println(sandwich.formatReceiptLine());
     }
 
     private void addDrink(Order order) {
         System.out.println("\n===== Add Drink =====");
-        System.out.println("Select size (Small, Medium, Large): ");
-        String size = inputScanner.nextLine().trim();
+        String size = promptOption("Select size (Small, Medium, Large): ", DRINK_SIZES);
 
-        System.out.println("Enter drinl flavor: ");
-        String flavor = inputScanner.nextLine().trim();
+        String flavor;
+        while (true) {
+            System.out.print("Enter drink flavor: ");
+            flavor = inputScanner.nextLine().trim();
+            if (!flavor.isEmpty()) {
+                break;
+            }
+            System.out.println("Drink flavor cannot be empty. Please try again.");
+        }
 
         Drink drink = new Drink(size, flavor);
         order.addItem(drink);
@@ -180,8 +205,15 @@ public class UserInterface {
 
     private void addChips(Order order) {
         System.out.println("\n===== Add Chips =====");
-        System.out.println("Enter chips flavor: ");
-        String flavor = inputScanner.nextLine().trim();
+        String flavor;
+        while (true) {
+            System.out.print("Enter chips flavor: ");
+            flavor = inputScanner.nextLine().trim();
+            if (!flavor.isEmpty()) {
+                break;
+            }
+            System.out.println("Chips flavor cannot be empty. Please try again.");
+        }
 
         Chips chips = new Chips(flavor);
         order.addItem(chips);
@@ -200,7 +232,7 @@ public class UserInterface {
         while (true) {
             System.out.println("\nC) Confirm Order");
             System.out.println("X) Cancel Order");
-            System.out.println("Choose an option: ");
+            System.out.print("Choose an option: ");
             String choice = inputScanner.nextLine().trim();
 
             if (choice.equalsIgnoreCase("C")) {
@@ -224,11 +256,37 @@ public class UserInterface {
     private void printOptions(String title, String[] options) {
         System.out.println("\n" + title + ":");
         for (int index = 0; index < options.length; index++) {
-            System.out.println(" " + (index + 1) + ") " + options[index]);
+            System.out.println("  " + (index + 1) + ") " + options[index]);
         }
     }
 
-    private String resolveOptions(String input, String[] options) {
+    private String promptOption(String prompt, String[] options) {
+        while (true) {
+            System.out.print(prompt);
+            String input = inputScanner.nextLine().trim();
+            String resolved = resolveOption(input, options);
+            if (resolved != null) {
+                return resolved;
+            }
+            System.out.println("Invalid option. Please try again.");
+        }
+    }
+
+    private boolean promptYesNo(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = inputScanner.nextLine().trim();
+            if (input.equalsIgnoreCase("y")) {
+                return true;
+            } else if (input.equalsIgnoreCase("n")) {
+                return false;
+            } else {
+                System.out.println("Invalid option. Please enter y or n.");
+            }
+        }
+    }
+
+    private String resolveOption(String input, String[] options) {
         try {
             int index = Integer.parseInt(input) - 1;
             if (index >= 0 && index < options.length) {
@@ -236,6 +294,13 @@ public class UserInterface {
             }
         } catch (NumberFormatException ignored) {
         }
-        return input;
+
+        for (String option : options) {
+            if (option.equalsIgnoreCase(input)) {
+                return option;
+            }
+        }
+
+        return null;
     }
 }
