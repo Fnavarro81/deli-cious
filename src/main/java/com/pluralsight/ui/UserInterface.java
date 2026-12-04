@@ -86,7 +86,15 @@ public class UserInterface {
 
     private void addSandwich(Order order) {
         System.out.println("\n===== Add Sandwich =====");
-        String size = promptOption("Select size (4, 8, or 12): ", SANDWICH_SIZES);
+        String size;
+        while (true) {
+            System.out.print("Select size (4, 8, or 12): ");
+            size = inputScanner.nextLine().trim();
+            if (size.equals("4") || size.equals("8") || size.equals("12")) {
+                break;
+            }
+            System.out.println("Invalid option. Please try again.");
+        }
         String bread = promptOption("Select bread (white, wheat, rye, wrap): ", BREAD_OPTIONS);
         boolean toasted = promptYesNo("Would you like the sandwich toasted? (y/n): ");
 
